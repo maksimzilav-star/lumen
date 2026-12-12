@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "lumen",
+  "version": "${version}",
+  "name": "Lumen",
+  "description": "Минималистичный визуальный клиент",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.lumen.Lumen"] },
+  "mixins": ["lumen.mixins.json"],
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}
