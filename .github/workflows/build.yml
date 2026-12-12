@@ -1,0 +1,20 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 9.2.1 }
+      - run: gradle build --stacktrace
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: pip install -r launcher/requirements.txt pyinstaller
+      - run: Copy-Item build/libs/lumen-0.1.0.jar launcher/lumen.jar
+      - run: pyinstaller --onefile --windowed --name Lumen --collect-data minecraft_launcher_lib --collect-data customtkinter --add-data "lumen.jar;." main.py
+        working-directory: launcher
+      - uses: actions/upload-artifact@v4
+        with: { name: Lumen-Windows, path: launcher/dist/Lumen.exe }
