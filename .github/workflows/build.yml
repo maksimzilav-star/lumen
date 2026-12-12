@@ -5,6 +5,21 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Arrange files
+        shell: bash
+        run: |
+          J=src/main/java/dev/lumen
+          R=src/main/resources
+          mkdir -p $J/mixin $R/assets/lumen/lang launcher
+          put() { if [ -f "$1" ]; then mv -f "$1" "$2/"; fi; test -f "$2/$1"; }
+          for f in Lumen Module Config Hud ClickGui MainMenu; do put $f.java $J; done
+          put GameRendererMixin.java $J/mixin
+          put fabric.mod.json $R
+          put lumen.mixins.json $R
+          put en_us.json $R/assets/lumen/lang
+          put ru_ru.json $R/assets/lumen/lang
+          put main.py launcher
+          put core.py launcher
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
@@ -12,7 +27,7 @@ jobs:
       - run: gradle build --stacktrace
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
-      - run: pip install -r launcher/requirements.txt pyinstaller
+      - run: pip install minecraft-launcher-lib==8.0 customtkinter==5.2.2 pyinstaller
       - run: Copy-Item build/libs/lumen-0.1.0.jar launcher/lumen.jar
       - run: pyinstaller --onefile --windowed --name Lumen --collect-data minecraft_launcher_lib --collect-data customtkinter --add-data "lumen.jar;." main.py
         working-directory: launcher
